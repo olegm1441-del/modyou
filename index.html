@@ -3,16 +3,27 @@
 <script type="text/javascript">
     const isNewDomain=location.hostname==='modyou.tirazh.site';
     const counterId=isNewDomain?114798191:113441635;
+    const replayPublicPage = /^\/(?:$|(?:create|collection|about|faq|news|info)(?:\/|$))/.test(location.pathname);
+    let replayConsent = null;
+    try { replayConsent = localStorage.getItem('modyou-replay-consent'); } catch {}
+    const replayEnabled = isNewDomain ? replayPublicPage && replayConsent === 'yes' : true;
     (function(m,e,t,r,i,k,a){
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();
         for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id='+counterId, 'ym');
-    ym(counterId, 'init', {ssr:true, webvisor:!isNewDomain, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    ym(counterId, 'init', {ssr:true, webvisor:replayEnabled, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
     if(isNewDomain && location.pathname!=='/'){
         try{const previous=new URL(document.referrer);if(previous.origin===location.origin && previous.pathname==='/')ym(counterId,'reachGoal','internal_navigation');}catch{}
     }
+    if(isNewDomain) document.addEventListener('DOMContentLoaded',()=>{
+      if(!replayPublicPage)return;
+      const panel=document.createElement('aside');panel.setAttribute('aria-label','Настройки записи посещения');panel.style.cssText='position:fixed;bottom:16px;left:16px;right:16px;max-width:540px;margin:auto;padding:16px;background:#fff;color:#222;border:1px solid #ddd;border-radius:12px;box-shadow:0 6px 24px #0002;z-index:10000;font:14px/1.5 system-ui';
+      const button=(label,value)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:6px;padding:8px 12px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#222;cursor:pointer';b.onclick=()=>{try{localStorage.setItem('modyou-replay-consent',value)}catch{}location.reload()};return b};
+      if(replayConsent===null){const p=document.createElement('p');p.textContent='Разрешить запись действий на сайте в Яндекс Вебвизоре? Запись помогает улучшать интерфейс. Личный кабинет, конструктор и заказ исключены.';panel.append(p,button('Разрешить','yes'),button('Нет','no'));document.body.append(panel);}
+      else{const b=document.createElement('button');b.textContent='Настройки записи посещения';b.type='button';b.style.cssText='display:block;margin:10px auto;background:transparent;color:inherit;text-decoration:underline;border:0;cursor:pointer;font:12px system-ui';b.onclick=()=>{try{localStorage.removeItem('modyou-replay-consent')}catch{}location.reload()};document.body.append(b);}
+    });
 </script>
 <!-- /Yandex.Metrika counter -->
 </head><body>
